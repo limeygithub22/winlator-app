@@ -467,9 +467,38 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             containerDataChanged = true;
         }
 
+        // Auto-load a bundled Zune theme (assets/zune_theme) into the container if present.
+        File rootDir = rootFS.getRootDir();
+        File zuneThemeDir = new File(rootDir, RootFS.WINEPREFIX + "/drive_c/windows/resources/themes/Zune");
+        File zuneMsstylesFile = new File(zuneThemeDir, "Zune.msstyles");
+        try {
+            String[] zuneAssets = getAssets().list("zune_theme");
+            if (zuneAssets != null && zuneAssets.length > 0 && !zuneMsstylesFile.isFile()) {
+                zuneThemeDir.mkdirs();
+                FileUtils.copy(this, "zune_theme", zuneThemeDir);
+                containerDataChanged = true;
+            }
+        }
+        catch (Exception e) {}
+        if (zuneMsstylesFile.isFile()) {
+            File zuneWallpaper = new File(zuneThemeDir, "wallpaper.bmp");
+            if (zuneWallpaper.isFile()) {
+                File winlatorBmp = new File(rootDir, RootFS.WINEPREFIX + "/drive_c/windows/winlator.bmp");
+                if (!winlatorBmp.isFile()) {
+                    FileUtils.copy(zuneWallpaper, winlatorBmp);
+                    containerDataChanged = true;
+                }
+            }
+        }
+
         // Apply a user-supplied XP visual style (.msstyles) if one is available.
         // Only mark container data as changed when the file is new or modified.
         String msstylesPath = container.getExtra("msstylesPath");
+        if ((msstylesPath == null || msstylesPath.isEmpty()) && zuneMsstylesFile.isFile()) {
+            msstylesPath = zuneMsstylesFile.getPath();
+            container.putExtra("msstylesPath", msstylesPath);
+            containerDataChanged = true;
+        }
         File msstylesFile = null;
         if (msstylesPath != null && !msstylesPath.isEmpty()) msstylesFile = new File(msstylesPath);
         if (msstylesFile == null || !msstylesFile.isFile()) msstylesFile = WineThemeManager.getDefaultVisualStyleFile(this);

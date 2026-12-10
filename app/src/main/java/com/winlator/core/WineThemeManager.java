@@ -197,6 +197,8 @@ public abstract class WineThemeManager {
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "DllName", "C:\\windows\\resources\\themes\\" + DEFAULT_VISUAL_STYLE_NAME);
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "ColorName", colorName);
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "SizeName", "NormalSize");
+            // Let Wine draw the .msstyles window borders/title bars instead of the window manager.
+            registryEditor.setStringValue("Software\\Wine\\X11 Driver", "Decorated", "N");
             String[][] colorPairs = buildColorPairs(sysMetrics);
             // Write the color palette to both the standard and Wine's cached location.
             for (String[] pair : colorPairs) {
