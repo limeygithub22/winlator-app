@@ -198,31 +198,14 @@ public abstract class WineThemeManager {
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "ColorName", colorName);
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "SizeName", "NormalSize");
             String[][] colorPairs = buildColorPairs(sysMetrics);
-            boolean haveColors = colorPairs.length > 0;
-            // If we managed to extract colors from the msstyles, mark as already loaded so Wine
-            // keeps our manually-written values; otherwise let Wine parse the file itself.
-            registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "LoadedBefore", haveColors ? "1" : "0");
-
             // Write the color palette to both the standard and Wine's cached location.
             for (String[] pair : colorPairs) {
                 registryEditor.setStringValue("Control Panel\\Colors", pair[0], pair[1]);
                 registryEditor.setStringValue("Software\\Wine\\Temporary System Parameters\\Control Panel\\Colors", pair[0], pair[1]);
             }
 
-            // WindowMetrics (border widths, caption heights, scrollbars).
-            applyWindowMetrics(registryEditor, sysMetrics);
-
-            // Fonts.
-            applyFonts(registryEditor, sysMetrics);
-
-            // Flat menus / gradient captions.
-            String flatMenus = sysMetrics.get("FlatMenus");
-            boolean flat = flatMenus != null && (flatMenus.equalsIgnoreCase("true") || flatMenus.equalsIgnoreCase("1"));
-            registryEditor.setDwordValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "FlatMenu", flat ? 1 : 0);
-            if (flat) registryEditor.setHexValue("Control Panel\\Desktop", "UserPreferencesMask", "3000028012000000");
-            if (sysMetrics.containsKey("GradientActiveCaption")) {
-                registryEditor.setDwordValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "GradientCaption", 1);
-            }
+            // Let Wine parse metrics, fonts, flat menus and gradient captions from the msstyles.
+            registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "LoadedBefore", "0");
         }
     }
 
@@ -330,110 +313,6 @@ public abstract class WineThemeManager {
         return pairs.toArray(new String[0][]);
     }
 
-    private static void applyWindowMetrics(WineRegistryEditor re, java.util.Map<String, String> m) {
-        // BorderWidth (string)
-        re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "BorderWidth", "1");
-        re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "PaddedBorderWidth", "0");
-        // CaptionHeight
-        String cbh = m.get("CaptionBarHeight");
-        if (cbh != null) {
-            try { re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "CaptionHeight", "-" + (Integer.parseInt(cbh.trim()) * 15)); }
-            catch (NumberFormatException e) {}
-        }
-        String cbw = m.get("CaptionBarWidth");
-        if (cbw != null) {
-            try { re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "CaptionWidth", "-" + (Integer.parseInt(cbw.trim()) * 15)); }
-            catch (NumberFormatException e) {}
-        }
-        else re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "CaptionWidth", "-300");
-        String scbh = m.get("SMCaptionBarHeight");
-        if (scbh != null) {
-            try { re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "SmCaptionHeight", "-" + (Integer.parseInt(scbh.trim()) * 15)); }
-            catch (NumberFormatException e) {}
-        }
-        String scbw = m.get("SMCaptionBarWidth");
-        if (scbw != null) {
-            try { re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "SmCaptionWidth", "-" + (Integer.parseInt(scbw.trim()) * 15)); }
-            catch (NumberFormatException e) {}
-        }
-        String sbw = m.get("ScrollbarWidth");
-        if (sbw != null) {
-            try { re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "ScrollWidth", "-" + (Integer.parseInt(sbw.trim()) * 15)); }
-            catch (NumberFormatException e) {}
-        }
-        String sbh = m.get("ScrollbarHeight");
-        if (sbh != null) {
-            try { re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "ScrollHeight", "-" + (Integer.parseInt(sbh.trim()) * 15)); }
-            catch (NumberFormatException e) {}
-        }
-        re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "MenuHeight", "-270");
-        re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "MenuWidth", "-270");
-        re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "IconSpacing", "-1125");
-        re.setStringValue("Control Panel\\Desktop\\WindowMetrics", "IconVerticalSpacing", "-1125");
-    }
-
-    private static void applyFonts(WineRegistryEditor re, java.util.Map<String, String> m) {
-        // CaptionFont
-        String cf = m.get("CaptionFont");
-        if (cf != null) re.setHexValue("Control Panel\\Desktop\\WindowMetrics", "CaptionFont", buildLogFontHex(cf));
-        String scf = m.get("SmallCaptionFont");
-        if (scf != null) re.setHexValue("Control Panel\\Desktop\\WindowMetrics", "SmCaptionFont", buildLogFontHex(scf));
-        String mf = m.get("MenuFont");
-        if (mf != null) re.setHexValue("Control Panel\\Desktop\\WindowMetrics", "MenuFont", buildLogFontHex(mf));
-        String sf = m.get("StatusFont");
-        if (sf != null) re.setHexValue("Control Panel\\Desktop\\WindowMetrics", "StatusFont", buildLogFontHex(sf));
-        String msgf = m.get("MsgBoxFont");
-        if (msgf != null) re.setHexValue("Control Panel\\Desktop\\WindowMetrics", "MessageFont", buildLogFontHex(msgf));
-        // IconTitleFont: write to both WindowMetrics? Actually IconTitleFont is stored under WindowMetrics and ThemeManager.
-        String itf = m.get("IconTitleFont");
-        if (itf != null) {
-            String hex = buildLogFontHex(itf);
-            re.setHexValue("Control Panel\\Desktop\\WindowMetrics", "IconFont", hex);
-            re.setHexValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "IconTitleFont", hex);
-        }
-    }
-
-    private static String buildLogFontHex(String spec) {
-        String face = spec.trim();
-        int size = 8;
-        boolean bold = false, italic = false, underline = false, strike = false;
-        String[] parts = spec.split(",");
-        if (parts.length >= 1) face = parts[0].trim();
-        if (parts.length >= 2) {
-            try { size = Integer.parseInt(parts[1].trim()); } catch (NumberFormatException e) { size = 8; }
-        }
-        for (int i = 2; i < parts.length; i++) {
-            String a = parts[i].trim().toLowerCase();
-            if (a.equals("bold")) bold = true;
-            else if (a.equals("italic")) italic = true;
-            else if (a.equals("underline")) underline = true;
-            else if (a.equals("strikeout") || a.equals("strike")) strike = true;
-        }
-        int px = (size * 96 + 36) / 72;
-        int lfHeight = -px;
-        java.nio.ByteBuffer buf = java.nio.ByteBuffer.allocate(92).order(java.nio.ByteOrder.LITTLE_ENDIAN);
-        buf.putInt(lfHeight);
-        buf.putInt(0); // width
-        buf.putInt(0); // escapement
-        buf.putInt(0); // orientation
-        buf.putInt(bold ? 700 : 400); // weight
-        buf.put((byte) (italic ? 1 : 0));
-        buf.put((byte) (underline ? 1 : 0));
-        buf.put((byte) (strike ? 1 : 0));
-        buf.put((byte) 1); // CharSet DEFAULT_CHARSET
-        buf.put((byte) 0); // OutPrecision
-        buf.put((byte) 0); // ClipPrecision
-        buf.put((byte) 0); // Quality
-        buf.put((byte) 0); // PitchAndFamily
-        char[] nameChars = face.toCharArray();
-        for (int i = 0; i < 32; i++) {
-            char c = (i < nameChars.length) ? nameChars[i] : 0;
-            buf.putChar(c);
-        }
-        StringBuilder hex = new StringBuilder();
-        for (byte b : buf.array()) hex.append(String.format(java.util.Locale.ENGLISH, "%02x", b & 0xff));
-        return hex.toString();
-    }
 
     /**
      * Detects the color variant name stored inside an .msstyles file.
