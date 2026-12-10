@@ -186,6 +186,8 @@ public abstract class WineThemeManager {
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "DllName", "C:\\windows\\resources\\themes\\" + DEFAULT_VISUAL_STYLE_NAME);
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "ColorName", detectVisualStyleColorName(msstylesFile));
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "SizeName", "NormalSize");
+            // Force Wine to re-apply colors and non-client metrics on next start.
+            registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "LoadedBefore", "0");
         }
     }
 
