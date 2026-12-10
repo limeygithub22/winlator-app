@@ -192,33 +192,28 @@ public abstract class WineThemeManager {
     /**
      * Detects the color variant name stored inside an .msstyles file.
      * Windows XP visual styles can ship several color variants (for example
-     * "NormalColor", "Homestead", "Metallic" for Luna, or "Zune" for the Zune
-     * style). The registry ColorName value must match one of these names, so
-     * we scan the file for the first known variant name and fall back to
-     * "NormalColor" when none is found.
+     * "NormalColor", "Homestead", "Metallic" for Luna). The registry ColorName
+     * value must match the name of one of the [ColorScheme.<name>] sections in
+     * the msstyles text resources. We extract the first such section name and
+     * fall back to "NormalColor" when none is found.
      */
     public static String detectVisualStyleColorName(File msstylesFile) {
-        String[] candidates = new String[]{"Zune", "Noir", "Royale", "Metallic", "Homestead", "NormalColor"};
         if (msstylesFile == null || !msstylesFile.isFile()) return "NormalColor";
         try (FileInputStream in = new FileInputStream(msstylesFile)) {
-            byte[] data = new byte[(int)msstylesFile.length()];
+            byte[] data = new byte[(int) msstylesFile.length()];
             int read = 0;
             while (read < data.length) {
                 int n = in.read(data, read, data.length - read);
                 if (n < 0) break;
                 read += n;
             }
-            int bestIndex = Integer.MAX_VALUE;
-            String bestName = "NormalColor";
-            for (String candidate : candidates) {
-                byte[] needle = candidate.getBytes(StandardCharsets.US_ASCII);
-                int idx = indexOf(data, read, needle);
-                if (idx >= 0 && idx < bestIndex) {
-                    bestIndex = idx;
-                    bestName = candidate;
-                }
+            String text = new String(data, 0, read, StandardCharsets.UTF_16LE);
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\[ColorScheme\\.([^\\]]+)\\]").matcher(text);
+            if (m.find()) {
+                String name = m.group(1).trim();
+                if (!name.isEmpty()) return name;
             }
-            return bestName;
+            return "NormalColor";
         }
         catch (Exception e) {
             return "NormalColor";
