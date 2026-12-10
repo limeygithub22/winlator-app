@@ -167,9 +167,12 @@ public abstract class WineThemeManager {
 
     /**
      * Applies a user-supplied Windows XP visual style (.msstyles) to the container's Wine prefix.
-     * The file is copied into the prefix resources/themes directory and activated through the
-     * Wine ThemeManager registry keys. No copyrighted Microsoft files are bundled by Winlator;
-     * the caller must supply a valid .msstyles file.
+     * The file is copied into its own folder under resources/themes (for example
+     * resources/themes/Zune/Zune.msstyles) and activated through the Wine ThemeManager registry
+     * keys. Wine looks for the Shell folder (Shell/&lt;ColorName&gt;/ShellStyle.dll) next to the
+     * .msstyles file it loads, so the theme folder name must match the file name.
+     * No copyrighted Microsoft files are bundled by Winlator; the caller must supply a valid
+     * .msstyles file.
      *
      * In addition to the ThemeManager keys, the colors, metrics, fonts, flat-menu and gradient
      * caption settings are written directly from the .msstyles [SysMetrics] section into the
@@ -182,8 +185,15 @@ public abstract class WineThemeManager {
         File rootDir = RootFS.find(context).getRootDir();
         File themesDir = new File(rootDir, RootFS.WINEPREFIX + "/drive_c/windows/resources/themes");
         if (!themesDir.exists() && !themesDir.mkdirs()) return;
-        File dstFile = new File(themesDir, DEFAULT_VISUAL_STYLE_NAME);
-        if (!msstylesFile.equals(dstFile)) FileUtils.copy(msstylesFile, dstFile);
+        // Keep the style in its own theme folder. Wine builds the Shell folder path
+        // from DllName, so Zune.msstyles must stay in resources/themes/Zune.
+        String styleFileName = msstylesFile.getName();
+        String themeFolderName = styleFileName.replaceAll("(?i)\\.msstyles$", "");
+        if (themeFolderName.isEmpty()) themeFolderName = "theme";
+        File themeDir = new File(themesDir, themeFolderName);
+        if (!themeDir.exists() && !themeDir.mkdirs()) return;
+        File dstFile = new File(themeDir, styleFileName);
+        if (!msstylesFile.getAbsolutePath().equals(dstFile.getAbsolutePath())) FileUtils.copy(msstylesFile, dstFile);
         if (!dstFile.isFile()) return;
 
         String msstylesText = readMsstylesText(msstylesFile);
@@ -194,7 +204,7 @@ public abstract class WineThemeManager {
         File userRegFile = new File(rootDir, RootFS.WINEPREFIX + "/user.reg");
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "ThemeActive", "1");
-            registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "DllName", "C:\\windows\\resources\\themes\\" + DEFAULT_VISUAL_STYLE_NAME);
+            registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "DllName", "C:\\windows\\resources\\themes\\" + themeFolderName + "\\" + styleFileName);
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "ColorName", colorName);
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "SizeName", "NormalSize");
             // Let Wine draw the .msstyles window borders/title bars instead of the window manager.
