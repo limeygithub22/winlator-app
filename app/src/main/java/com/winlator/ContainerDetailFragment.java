@@ -391,7 +391,18 @@ public class ContainerDetailFragment extends Fragment {
                     AppUtils.showToast(context, R.string.unable_to_import_profile);
                     return;
                 }
-                File tempFile = new File(context.getCacheDir(), "visual-style.msstyles");
+                // Preserve the original file name so the picker shows something meaningful.
+                String displayName = "visual-style.msstyles";
+                try (android.database.Cursor c = context.getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                    if (c != null && c.moveToFirst()) {
+                        int idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                        if (idx >= 0) {
+                            String n = c.getString(idx);
+                            if (n != null && !n.trim().isEmpty()) displayName = n.trim();
+                        }
+                    }
+                }
+                File tempFile = new File(context.getCacheDir(), displayName);
                 try (InputStream in = context.getContentResolver().openInputStream(uri)) {
                     if (in == null) {
                         AppUtils.showToast(context, R.string.unable_to_import_profile);
