@@ -383,15 +383,25 @@ public class ContainerDetailFragment extends Fragment {
         }
 
         btBrowse.setOnClickListener((v) -> {
+            if (context == null) return;
             MainActivity activity = (MainActivity) getActivity();
+            if (activity == null) return;
             activity.setOpenFileCallback((uri) -> {
+                if (uri == null) {
+                    AppUtils.showToast(context, R.string.unable_to_import_profile);
+                    return;
+                }
                 File tempFile = new File(context.getCacheDir(), "visual-style.msstyles");
-                try (InputStream in = context.getContentResolver().openInputStream(uri);
-                     OutputStream out = new FileOutputStream(tempFile)) {
-                    if (in == null) return;
-                    byte[] buffer = new byte[8192];
-                    int len;
-                    while ((len = in.read(buffer)) > 0) out.write(buffer, 0, len);
+                try (InputStream in = context.getContentResolver().openInputStream(uri)) {
+                    if (in == null) {
+                        AppUtils.showToast(context, R.string.unable_to_import_profile);
+                        return;
+                    }
+                    try (OutputStream out = new FileOutputStream(tempFile)) {
+                        byte[] buffer = new byte[8192];
+                        int len;
+                        while ((len = in.read(buffer)) > 0) out.write(buffer, 0, len);
+                    }
                 }
                 catch (Exception e) {
                     AppUtils.showToast(context, R.string.unable_to_import_profile);
