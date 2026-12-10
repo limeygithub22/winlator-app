@@ -17,6 +17,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.nio.charset.StandardCharsets;
 
 public abstract class WineThemeManager {
     public enum Theme {LIGHT, DARK, XP}
@@ -182,9 +184,57 @@ public abstract class WineThemeManager {
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "ThemeActive", "1");
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "DllName", "C:\\windows\\resources\\themes\\" + DEFAULT_VISUAL_STYLE_NAME);
-            registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "ColorName", "NormalColor");
+            registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "ColorName", detectVisualStyleColorName(msstylesFile));
             registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "SizeName", "NormalSize");
         }
+    }
+
+    /**
+     * Detects the color variant name stored inside an .msstyles file.
+     * Windows XP visual styles can ship several color variants (for example
+     * "NormalColor", "Homestead", "Metallic" for Luna, or "Zune" for the Zune
+     * style). The registry ColorName value must match one of these names, so
+     * we scan the file for the first known variant name and fall back to
+     * "NormalColor" when none is found.
+     */
+    public static String detectVisualStyleColorName(File msstylesFile) {
+        String[] candidates = new String[]{"Zune", "Noir", "Royale", "Metallic", "Homestead", "NormalColor"};
+        if (msstylesFile == null || !msstylesFile.isFile()) return "NormalColor";
+        try (FileInputStream in = new FileInputStream(msstylesFile)) {
+            byte[] data = new byte[(int)msstylesFile.length()];
+            int read = 0;
+            while (read < data.length) {
+                int n = in.read(data, read, data.length - read);
+                if (n < 0) break;
+                read += n;
+            }
+            int bestIndex = Integer.MAX_VALUE;
+            String bestName = "NormalColor";
+            for (String candidate : candidates) {
+                byte[] needle = candidate.getBytes(StandardCharsets.US_ASCII);
+                int idx = indexOf(data, read, needle);
+                if (idx >= 0 && idx < bestIndex) {
+                    bestIndex = idx;
+                    bestName = candidate;
+                }
+            }
+            return bestName;
+        }
+        catch (Exception e) {
+            return "NormalColor";
+        }
+    }
+
+    private static int indexOf(byte[] haystack, int length, byte[] needle) {
+        if (needle.length == 0 || length < needle.length) return -1;
+        outer:
+        for (int i = 0; i <= length - needle.length; i++) {
+            for (int j = 0; j < needle.length; j++) {
+                if (haystack[i + j] != needle[j]) continue outer;
+            }
+            return i;
+        }
+        return -1;
     }
 
     /**

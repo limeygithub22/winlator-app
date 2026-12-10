@@ -481,8 +481,10 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
                 try { changed = Long.parseLong(stored) != lastModified; }
                 catch (NumberFormatException e) { changed = true; }
             }
+            // Always re-apply so the color variant (ColorName) stays correct,
+            // but only mark container data changed when the file is new/modified.
+            WineThemeManager.applyMSStyles(this, msstylesFile);
             if (changed) {
-                WineThemeManager.applyMSStyles(this, msstylesFile);
                 container.putExtra("msstylesLastModified", String.valueOf(lastModified));
                 containerDataChanged = true;
             }
