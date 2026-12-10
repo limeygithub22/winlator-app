@@ -467,6 +467,27 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             containerDataChanged = true;
         }
 
+        // Apply a user-supplied XP visual style (.msstyles) if one is available.
+        // Only mark container data as changed when the file is new or modified.
+        String msstylesPath = container.getExtra("msstylesPath");
+        File msstylesFile = null;
+        if (msstylesPath != null && !msstylesPath.isEmpty()) msstylesFile = new File(msstylesPath);
+        if (msstylesFile == null || !msstylesFile.isFile()) msstylesFile = WineThemeManager.getDefaultVisualStyleFile(this);
+        if (msstylesFile != null && msstylesFile.isFile()) {
+            long lastModified = msstylesFile.lastModified();
+            String stored = container.getExtra("msstylesLastModified");
+            boolean changed = stored.isEmpty();
+            if (!changed) {
+                try { changed = Long.parseLong(stored) != lastModified; }
+                catch (NumberFormatException e) { changed = true; }
+            }
+            if (changed) {
+                WineThemeManager.applyMSStyles(this, msstylesFile);
+                container.putExtra("msstylesLastModified", String.valueOf(lastModified));
+                containerDataChanged = true;
+            }
+        }
+
         WineStartMenuCreator.create(this, container);
         WineUtils.createDosdevicesSymlinks(container, true);
 

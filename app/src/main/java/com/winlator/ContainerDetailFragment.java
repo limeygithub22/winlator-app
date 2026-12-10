@@ -15,6 +15,7 @@ import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
+import android.widget.Button;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -30,6 +31,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.preference.PreferenceManager;
 
+import com.winlator.MainActivity;
 import com.winlator.box64.Box64Preset;
 import com.winlator.box64.Box64PresetManager;
 import com.winlator.container.Container;
@@ -67,6 +69,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -76,6 +82,8 @@ public class ContainerDetailFragment extends Fragment {
     private final int containerId;
     private Container container;
     private PreloaderDialog preloaderDialog;
+    private String selectedVisualStylePath = null;
+    private boolean visualStyleChanged = false;
     private Callback<String> openDirectoryCallback;
 
     public ContainerDetailFragment() {
@@ -176,6 +184,7 @@ public class ContainerDetailFragment extends Fragment {
         final EnvVarsView envVarsView = createEnvVarsTab(view);
         createWinComponentsTab(view, isEditMode() ? container.getWinComponents() : Container.DEFAULT_WINCOMPONENTS);
         createDrivesTab(view);
+        setupVisualStylePicker(view);
 
         AppUtils.setupTabLayout(view, R.id.TabLayout, (tabResId) -> {
             if (tabResId == R.id.LLTabAdvanced) if ((byte)sWinVersion.getTag() == -1) WinVersions.loadSpinner(container, sWinVersion);
@@ -219,6 +228,13 @@ public class ContainerDetailFragment extends Fragment {
                     container.setStartupSelection(startupSelection);
                     container.setBox64Preset(box64Preset);
                     container.setDesktopTheme(desktopTheme);
+                    if (visualStyleChanged && selectedVisualStylePath != null) {
+                        File src = new File(selectedVisualStylePath);
+                        File dst = new File(container.getRootDir(), ".wine/drive_c/windows/resources/themes/xp.msstyles");
+                        if (dst.getParentFile() != null) dst.getParentFile().mkdirs();
+                        FileUtils.copy(src, dst);
+                        container.putExtra("msstylesPath", dst.getAbsolutePath());
+                    }
                     container.saveData();
 
                     saveWineRegistryKeys(view);
@@ -256,6 +272,14 @@ public class ContainerDetailFragment extends Fragment {
                     manager.createContainerAsync(data, (container) -> {
                         if (container != null) {
                             this.container = container;
+                            if (visualStyleChanged && selectedVisualStylePath != null) {
+                                File src = new File(selectedVisualStylePath);
+                                File dst = new File(container.getRootDir(), ".wine/drive_c/windows/resources/themes/xp.msstyles");
+                                if (dst.getParentFile() != null) dst.getParentFile().mkdirs();
+                                FileUtils.copy(src, dst);
+                                container.putExtra("msstylesPath", dst.getAbsolutePath());
+                                container.saveData();
+                            }
                             saveWineRegistryKeys(view);
                         }
                         preloaderDialog.close();
@@ -299,7 +323,10 @@ public class ContainerDetailFragment extends Fragment {
 
         WineThemeManager.ThemeInfo desktopTheme = new WineThemeManager.ThemeInfo(isEditMode() ? container.getDesktopTheme() : WineThemeManager.DEFAULT_DESKTOP_THEME);
         RadioGroup rgDesktopTheme = view.findViewById(R.id.RGDesktopTheme);
-        rgDesktopTheme.check(desktopTheme.theme == WineThemeManager.Theme.LIGHT ? R.id.RBLight : R.id.RBDark);
+        int themeRadioId = R.id.RBDark;
+        if (desktopTheme.theme == WineThemeManager.Theme.LIGHT) themeRadioId = R.id.RBLight;
+        else if (desktopTheme.theme == WineThemeManager.Theme.XP) themeRadioId = R.id.RBXP;
+        rgDesktopTheme.check(themeRadioId);
         final ImagePickerView ipvDesktopBackgroundImage = view.findViewById(R.id.IPVDesktopBackgroundImage);
         ipvDesktopBackgroundImage.setSelectedSource(desktopTheme.wallpaperId);
         final ColorPickerView cpvDesktopBackgroundColor = view.findViewById(R.id.CPVDesktopBackgroundColor);
@@ -344,6 +371,42 @@ public class ContainerDetailFragment extends Fragment {
         }
     }
 
+    private void setupVisualStylePicker(View view) {
+        final Context context = getContext();
+        final TextView tvVisualStyle = view.findViewById(R.id.TVVisualStyle);
+        final Button btBrowse = view.findViewById(R.id.BTBrowseVisualStyle);
+
+        String existingPath = isEditMode() ? container.getExtra("msstylesPath") : null;
+        if (existingPath != null && !existingPath.isEmpty()) {
+            selectedVisualStylePath = existingPath;
+            tvVisualStyle.setText(new File(existingPath).getName());
+        }
+
+        btBrowse.setOnClickListener((v) -> {
+            MainActivity activity = (MainActivity) getActivity();
+            activity.setOpenFileCallback((uri) -> {
+                File tempFile = new File(context.getCacheDir(), "visual-style.msstyles");
+                try (InputStream in = context.getContentResolver().openInputStream(uri);
+                     OutputStream out = new FileOutputStream(tempFile)) {
+                    if (in == null) return;
+                    byte[] buffer = new byte[8192];
+                    int len;
+                    while ((len = in.read(buffer)) > 0) out.write(buffer, 0, len);
+                }
+                catch (Exception e) {
+                    AppUtils.showToast(context, R.string.unable_to_import_profile);
+                    return;
+                }
+                selectedVisualStylePath = tempFile.getAbsolutePath();
+                visualStyleChanged = true;
+                tvVisualStyle.setText(tempFile.getName());
+            });
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.setType("*/*");
+            activity.startActivityForResult(intent, MainActivity.OPEN_FILE_REQUEST_CODE);
+        });
+    }
+
     public static String getScreenSize(View view) {
         Spinner sScreenSize = view.findViewById(R.id.SScreenSize);
         String value = sScreenSize.getSelectedItem().toString();
@@ -366,7 +429,10 @@ public class ContainerDetailFragment extends Fragment {
         RadioGroup rgDesktopTheme = view.findViewById(R.id.RGDesktopTheme);
         ImagePickerView ipvDesktopBackgroundImage = view.findViewById(R.id.IPVDesktopBackgroundImage);
         ColorPickerView cpvDesktopBackground = view.findViewById(R.id.CPVDesktopBackgroundColor);
-        WineThemeManager.Theme theme = rgDesktopTheme.getCheckedRadioButtonId() == R.id.RBLight ? WineThemeManager.Theme.LIGHT : WineThemeManager.Theme.DARK;
+        int checkedId = rgDesktopTheme.getCheckedRadioButtonId();
+        WineThemeManager.Theme theme = WineThemeManager.Theme.DARK;
+        if (checkedId == R.id.RBLight) theme = WineThemeManager.Theme.LIGHT;
+        else if (checkedId == R.id.RBXP) theme = WineThemeManager.Theme.XP;
 
        String desktopTheme = theme+","+type+","+cpvDesktopBackground.getColorAsString();
         if (type == WineThemeManager.BackgroundType.IMAGE) {

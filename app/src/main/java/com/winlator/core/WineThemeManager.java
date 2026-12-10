@@ -19,7 +19,7 @@ import org.json.JSONObject;
 import java.io.File;
 
 public abstract class WineThemeManager {
-    public enum Theme {LIGHT, DARK}
+    public enum Theme {LIGHT, DARK, XP}
     public enum BackgroundType {IMAGE, COLOR}
     public static final String DEFAULT_DESKTOP_THEME = Theme.LIGHT+","+BackgroundType.IMAGE+",#0277bd";
     public static final String DEFAULT_WALLPAPER_ID = "wallpaper-1";
@@ -125,7 +125,74 @@ public abstract class WineThemeManager {
                 registryEditor.setStringValue("Control Panel\\Colors", "WindowFrame", "0 0 0");
                 registryEditor.setStringValue("Control Panel\\Colors", "WindowText", "255 255 255");
             }
+            else if (themeInfo.theme == Theme.XP) {
+                // Windows XP Luna color scheme
+                registryEditor.setStringValue("Control Panel\\Colors", "ActiveBorder", "212 208 200");
+                registryEditor.setStringValue("Control Panel\\Colors", "ActiveTitle", "10 36 106");
+                registryEditor.setStringValue("Control Panel\\Colors", "Background", background);
+                registryEditor.setStringValue("Control Panel\\Colors", "ButtonAlternateFace", "212 208 200");
+                registryEditor.setStringValue("Control Panel\\Colors", "ButtonDkShadow", "64 64 64");
+                registryEditor.setStringValue("Control Panel\\Colors", "ButtonFace", "236 233 216");
+                registryEditor.setStringValue("Control Panel\\Colors", "ButtonHilight", "255 255 255");
+                registryEditor.setStringValue("Control Panel\\Colors", "ButtonLight", "241 239 226");
+                registryEditor.setStringValue("Control Panel\\Colors", "ButtonShadow", "172 168 153");
+                registryEditor.setStringValue("Control Panel\\Colors", "ButtonText", "0 0 0");
+                registryEditor.setStringValue("Control Panel\\Colors", "GradientActiveTitle", "166 202 240");
+                registryEditor.setStringValue("Control Panel\\Colors", "GradientInactiveTitle", "192 192 192");
+                registryEditor.setStringValue("Control Panel\\Colors", "GrayText", "128 128 128");
+                registryEditor.setStringValue("Control Panel\\Colors", "Hilight", "49 106 197");
+                registryEditor.setStringValue("Control Panel\\Colors", "HilightText", "255 255 255");
+                registryEditor.setStringValue("Control Panel\\Colors", "HotTrackingColor", "0 0 128");
+                registryEditor.setStringValue("Control Panel\\Colors", "InactiveBorder", "212 208 200");
+                registryEditor.setStringValue("Control Panel\\Colors", "InactiveTitle", "128 128 128");
+                registryEditor.setStringValue("Control Panel\\Colors", "InactiveTitleText", "212 208 200");
+                registryEditor.setStringValue("Control Panel\\Colors", "InfoText", "0 0 0");
+                registryEditor.setStringValue("Control Panel\\Colors", "InfoWindow", "255 255 225");
+                registryEditor.setStringValue("Control Panel\\Colors", "Menu", "255 255 255");
+                registryEditor.setStringValue("Control Panel\\Colors", "MenuBar", "236 233 216");
+                registryEditor.setStringValue("Control Panel\\Colors", "MenuHilight", "49 106 197");
+                registryEditor.setStringValue("Control Panel\\Colors", "MenuText", "0 0 0");
+                registryEditor.setStringValue("Control Panel\\Colors", "Scrollbar", "212 208 200");
+                registryEditor.setStringValue("Control Panel\\Colors", "TitleText", "255 255 255");
+                registryEditor.setStringValue("Control Panel\\Colors", "Window", "255 255 255");
+                registryEditor.setStringValue("Control Panel\\Colors", "WindowFrame", "0 0 0");
+                registryEditor.setStringValue("Control Panel\\Colors", "WindowText", "0 0 0");
+            }
         }
+    }
+
+    public static final String DEFAULT_VISUAL_STYLE_NAME = "xp.msstyles";
+
+    /**
+     * Applies a user-supplied Windows XP visual style (.msstyles) to the container's Wine prefix.
+     * The file is copied into the prefix resources/themes directory and activated through the
+     * Wine ThemeManager registry keys. No copyrighted Microsoft files are bundled by Winlator;
+     * the caller must supply a valid .msstyles file.
+     */
+    public static void applyMSStyles(Context context, File msstylesFile) {
+        if (msstylesFile == null || !msstylesFile.isFile()) return;
+        File rootDir = RootFS.find(context).getRootDir();
+        File themesDir = new File(rootDir, RootFS.WINEPREFIX + "/drive_c/windows/resources/themes");
+        if (!themesDir.exists() && !themesDir.mkdirs()) return;
+        File dstFile = new File(themesDir, DEFAULT_VISUAL_STYLE_NAME);
+        if (!msstylesFile.equals(dstFile)) FileUtils.copy(msstylesFile, dstFile);
+        if (!dstFile.isFile()) return;
+
+        File userRegFile = new File(rootDir, RootFS.WINEPREFIX + "/user.reg");
+        try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
+            registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "ThemeActive", "1");
+            registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "DllName", "C:\\windows\\resources\\themes\\" + DEFAULT_VISUAL_STYLE_NAME);
+            registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "ColorName", "NormalColor");
+            registryEditor.setStringValue("Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", "SizeName", "NormalSize");
+        }
+    }
+
+    /**
+     * Returns the default location where a user-supplied xp.msstyles file is picked up from.
+     */
+    public static File getDefaultVisualStyleFile(Context context) {
+        File rootDir = RootFS.find(context).getRootDir();
+        return new File(rootDir, RootFS.WINEPREFIX + "/drive_c/windows/resources/themes/" + DEFAULT_VISUAL_STYLE_NAME);
     }
 
     private static void createWallpaperBMPFile(Context context, String wallpaperId, ScreenInfo screenInfo) {

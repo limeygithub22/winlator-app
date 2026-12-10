@@ -261,6 +261,12 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/dark" />
+
+                            <RadioButton
+                                android:id="@+id/RBXP"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Windows XP" />
                         </RadioGroup>
 
                         <TextView
@@ -489,6 +495,37 @@
                     <TextView
                         style="@style/FieldSetLabel"
                         android:text="@string/box64" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp">
+
+                    <LinearLayout style="@style/FieldSet">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Visual style (.msstyles)" />
+
+                        <TextView
+                            android:id="@+id/TVVisualStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="None"
+                            android:padding="4dp" />
+
+                        <Button
+                            style="@style/ButtonNeutral"
+                            android:id="@+id/BTBrowseVisualStyle"
+                            android:layout_width="160dp"
+                            android:layout_height="wrap_content"
+                            android:text="Browse..." />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/FieldSetLabel"
+                        android:text="visual style" />
                 </FrameLayout>
 
                 <FrameLayout
