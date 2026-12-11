@@ -76,7 +76,25 @@ public class WineInfo implements Parcelable {
 
     @NonNull
     public static WineInfo fromIdentifier(Context context, String identifier) {
-        if (identifier.equals(MAIN_WINE_INFO.identifier())) return MAIN_WINE_INFO;
+        if (identifier.equals(MAIN_WINE_INFO.identifier())) {
+            File installedWineDir = RootFS.find(context).getInstalledWineDir();
+            File overrideDir = new File(installedWineDir, "wine-"+MAIN_WINE_VERSION);
+            if (!new File(overrideDir, "bin/wine").isFile()) {
+                File[] files = installedWineDir.listFiles();
+                if (files != null) {
+                    for (File file : files) {
+                        String name = file.getName();
+                        if (file.isDirectory() && name.matches("wine-"+MAIN_WINE_VERSION.replace(".", "\\.")+"(-.+)?") &&
+                                new File(file, "bin/wine").isFile()) {
+                            overrideDir = file;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (new File(overrideDir, "bin/wine").isFile()) return new WineInfo(MAIN_WINE_VERSION, null, overrideDir.getPath());
+            return MAIN_WINE_INFO;
+        }
         Matcher matcher = pattern.matcher(identifier);
         if (matcher.find()) {
             File installedWineDir = RootFS.find(context).getInstalledWineDir();
