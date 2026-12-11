@@ -65,7 +65,9 @@ public abstract class WineInstaller {
             File containerPatternFile = new File(installedWineDir, "/preinstall/container-pattern-"+wineInfo.fullVersion()+".tzst");
             TarCompressorUtils.compress(TarCompressorUtils.Type.ZSTD, new File(rootDir, RootFS.WINEPREFIX), containerPatternFile, MainActivity.CONTAINER_PATTERN_COMPRESSION_LEVEL);
 
-            File targetWineDir = new File(installedWineDir, wineInfo.identifier());
+            // A build of the main Wine version replaces the default Wine in the rootfs.
+            File targetWineDir = wineInfo.fullVersion().equals(WineInfo.MAIN_WINE_VERSION) ?
+                    new File(rootDir, "/opt/wine") : new File(installedWineDir, wineInfo.identifier());
             // Reinstalling the same version must replace the old folder, not fail silently.
             if (targetWineDir.exists()) FileUtils.delete(targetWineDir);
             if (!containerPatternFile.renameTo(new File(installedWineDir, containerPatternFile.getName())) ||
