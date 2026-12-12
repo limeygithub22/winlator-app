@@ -3,81 +3,91 @@
     "name": "Programs",
     "children": [
       {
-        "name": "7-Zip",
-        "path": "Z:/opt/apps/7-Zip/7zFM.exe"
+        "name": "Accessories",
+        "children": [
+          {
+            "name": "Accessibility",
+            "children": [
+              {
+                "name": "Magnifier",
+                "path": "Z:/opt/xpclassic/magnify.exe"
+              },
+              {
+                "name": "Narrator",
+                "path": "Z:/opt/xpclassic/narrator.exe"
+              },
+              {
+                "name": "On-Screen Keyboard",
+                "path": "Z:/opt/xpclassic/osk.exe"
+              }
+            ]
+          },
+          {
+            "name": "Games",
+            "children": [
+              {
+                "name": "FreeCell",
+                "path": "Z:/opt/xpclassic/freecell.exe"
+              },
+              {
+                "name": "Hearts",
+                "path": "Z:/opt/xpclassic/mshearts.exe"
+              },
+              {
+                "name": "Minesweeper",
+                "path": "Z:/opt/xpclassic/winmine.exe"
+              },
+              {
+                "name": "Pinball",
+                "path": "Z:/opt/xpclassic/pinball.exe"
+              },
+              {
+                "name": "Solitaire",
+                "path": "Z:/opt/xpclassic/sol.exe"
+              },
+              {
+                "name": "Spider Solitaire",
+                "path": "Z:/opt/xpclassic/spider.exe"
+              }
+            ]
+          },
+          {
+            "name": "Calculator",
+            "path": "Z:/opt/xpclassic/calc.exe"
+          },
+          {
+            "name": "Character Map",
+            "path": "Z:/opt/xpclassic/charmap.exe"
+          },
+          {
+            "name": "Clipboard Viewer",
+            "path": "Z:/opt/xpclassic/clipbrd.exe"
+          },
+          {
+            "name": "Notepad",
+            "path": "Z:/opt/xpclassic/notepad.exe"
+          },
+          {
+            "name": "Paint",
+            "path": "Z:/opt/xpclassic/mspaint.exe"
+          },
+          {
+            "name": "Tour Windows XP",
+            "path": "Z:/opt/xptour/tour.exe"
+          },
+          {
+            "name": "WordPad",
+            "path": "Z:/opt/xpclassic/wordpad.exe"
+          }
+        ]
       },
       {
         "name": "Internet Explorer",
         "path": "C:/windows/system32/iexplore.exe"
       },
       {
-        "name": "Notepad",
-        "path": "Z:/opt/xpclassic/notepad.exe"
-      },
-      {
-        "name": "Calculator",
-        "path": "Z:/opt/xpclassic/calc.exe"
-      },
-      {
-        "name": "Windows XP Tour",
-        "path": "Z:/opt/xptour/tour.exe"
-      },
-      {
-        "name": "Character Map",
-        "path": "Z:/opt/xpclassic/charmap.exe"
-      },
-      {
-        "name": "Wordpad",
-        "path": "Z:/opt/xpclassic/wordpad.exe"
-      },
-      {
-        "name": "Paint",
-        "path": "Z:/opt/xpclassic/mspaint.exe"
-      },
-      {
-        "name": "ClipBook Viewer",
-        "path": "Z:/opt/xpclassic/clipbrd.exe"
-      },
-      {
-        "name": "Magnifier",
-        "path": "Z:/opt/xpclassic/magnify.exe"
-      },
-      {
-        "name": "Narrator",
-        "path": "Z:/opt/xpclassic/narrator.exe"
-      },
-      {
-        "name": "On-Screen Keyboard",
-        "path": "Z:/opt/xpclassic/osk.exe"
-      },
-      {
-        "name": "Games",
-        "children": [
-          {
-            "name": "FreeCell",
-            "path": "Z:/opt/xpclassic/freecell.exe"
-          },
-          {
-            "name": "Hearts",
-            "path": "Z:/opt/xpclassic/mshearts.exe"
-          },
-          {
-            "name": "Minesweeper",
-            "path": "Z:/opt/xpclassic/winmine.exe"
-          },
-          {
-            "name": "Pinball",
-            "path": "Z:/opt/xpclassic/pinball.exe"
-          },
-          {
-            "name": "Solitaire",
-            "path": "Z:/opt/xpclassic/sol.exe"
-          },
-          {
-            "name": "Spider Solitaire",
-            "path": "Z:/opt/xpclassic/spider.exe"
-          }
-        ]
+        "name": "7-Zip",
+        "path": "Z:/opt/apps/7-Zip/7zFM.exe"
       }
     ]
   },
