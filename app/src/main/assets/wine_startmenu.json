@@ -20,7 +20,7 @@
             },
             {
                 "name" : "Windows XP Tour",
-                "path" : "C:/windows/system32/xptour.exe"
+                "path" : "Z:/opt/xptour/tour.exe"
             },
             {
                 "name" : "Character Map",
