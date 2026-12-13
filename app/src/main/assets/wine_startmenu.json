@@ -109,6 +109,11 @@
         "iconLocation": "Z:/opt/explorerpp/Explorer++.exe"
       },
       {
+        "name": "Windows Explorer",
+        "path": "Z:/opt/xpexplorer/explorer.exe",
+        "iconLocation": "Z:/opt/xpexplorer/explorer.exe"
+      },
+      {
         "name": "Wine Explorer (fallback)",
         "path": "C:/windows/explorer.exe"
       },
