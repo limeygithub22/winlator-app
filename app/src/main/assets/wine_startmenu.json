@@ -105,8 +105,8 @@
       },
       {
         "name": "Computer",
-        "path": "Z:/opt/xpexplorer/explorer.exe",
-        "iconLocation": "Z:/opt/xpicons/mycomputer.ico"
+        "path": "Z:/opt/explorerpp/Explorer++.exe",
+        "iconLocation": "Z:/opt/explorerpp/Explorer++.exe"
       },
       {
         "name": "Wine Explorer (fallback)",
