@@ -100,12 +100,24 @@ public abstract class WineUtils {
             // XP explorer runs from /opt/xpexplorer using its own native DLLs.
             for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(dllOverridesKey, name, "native,builtin");
 
+            // Scope the native override to the XP explorer process only (avoid Wine shell).
+            final String xpAppOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
+            for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(xpAppOverridesKey, name, "native");
+
             registryEditor.removeKey("Software\\Winlator\\WFM\\ContextMenu\\7-Zip");
             registryEditor.setStringValue("Software\\Winlator\\WFM\\ContextMenu\\7-Zip", "Open Archive", "Z:\\opt\\apps\\7-Zip\\7zFM.exe \"%FILE%\"");
             registryEditor.setStringValue("Software\\Winlator\\WFM\\ContextMenu\\7-Zip", "Extract Here", "Z:\\opt\\apps\\7-Zip\\7zG.exe x \"%FILE%\" -r -o\"%DIR%\" -y");
             registryEditor.setStringValue("Software\\Winlator\\WFM\\ContextMenu\\7-Zip", "Extract to Folder", "Z:\\opt\\apps\\7-Zip\\7zG.exe x \"%FILE%\" -r -o\"%DIR%\\%BASENAME%\" -y");
             registryEditor.setStringValue("Software\\Wine\\AddonsURL", null, "https://raw.githubusercontent.com/brunodev85/winlator/main/wine_addons/");
             registryEditor.setStringValue("Software\\Wine\\Drivers", "Graphics", "x11");
+        }
+    }
+
+    public static void applyXPExplorerOverrides(Container container) {
+        File userRegFile = new File(container.getRootDir(), ".wine/user.reg");
+        final String dllOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
+        try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
+            for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(dllOverridesKey, name, "native");
         }
     }
 
