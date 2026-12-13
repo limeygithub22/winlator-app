@@ -110,7 +110,8 @@
       },
       {
         "name": "Windows Explorer",
-        "path": "Z:/opt/xpexplorer/explorer.exe",
+        "path": "C:/windows/system32/cmd.exe",
+        "cmdArgs": "/c \"set WINEDEBUG=+loaddll,+module,+seh && Z:\\opt\\xpexplorer\\explorer.exe > Z:\\tmp\\xpexplorer.log 2>&1\"",
         "iconLocation": "Z:/opt/xpexplorer/explorer.exe"
       },
       {
