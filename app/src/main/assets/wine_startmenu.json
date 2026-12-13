@@ -110,7 +110,8 @@
       },
       {
         "name": "Windows Explorer",
-        "path": "Z:/opt/xpexplorer/explorer.exe",
+        "path": "C:/windows/system32/cmd.exe",
+        "cmdArgs": "/c Z:\\opt\\xpexplorer\\xp-explorer.cmd",
         "iconLocation": "Z:/opt/xpexplorer/explorer.exe"
       },
       {
