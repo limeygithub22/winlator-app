@@ -83,7 +83,8 @@
       },
       {
         "name": "Internet Explorer",
-        "path": "C:/windows/system32/iexplore.exe"
+        "path": "C:/windows/system32/iexplore.exe",
+        "iconLocation": "Z:/opt/xpicons/ie.ico"
       },
       {
         "name": "7-Zip",
@@ -104,19 +105,23 @@
       },
       {
         "name": "Computer",
-        "path": "C:/windows/wfm.exe"
+        "path": "C:/windows/wfm.exe",
+        "iconLocation": "Z:/opt/xpicons/mycomputer.ico"
       },
       {
         "name": "Task Manager",
-        "path": "C:/windows/system32/taskmgr.exe"
+        "path": "C:/windows/system32/taskmgr.exe",
+        "iconLocation": "Z:/opt/xpicons/taskmgr.ico"
       },
       {
         "name": "Registry Editor",
-        "path": "C:/windows/regedit.exe"
+        "path": "C:/windows/regedit.exe",
+        "iconLocation": "Z:/opt/xpicons/regedit.ico"
       },
       {
         "name": "Command Prompt",
-        "path": "C:/windows/system32/cmd.exe"
+        "path": "C:/windows/system32/cmd.exe",
+        "iconLocation": "Z:/opt/xpicons/cmd.ico"
       },
       {
         "name": "Wine Configuration",
