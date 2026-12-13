@@ -521,6 +521,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         }
 
         XpSoundManager.install(this);
+        XpFontManager.install(this);
 
         WineStartMenuCreator.create(this, container);
         WineUtils.createDosdevicesSymlinks(container, true);
