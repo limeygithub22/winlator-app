@@ -111,7 +111,7 @@
       {
         "name": "Windows Explorer",
         "path": "C:/windows/system32/cmd.exe",
-        "cmdArgs": "/c \"echo HELLO > C:\\xpexplorer.log 2>&1 && set WINEDEBUG=+loaddll,+module,+seh && Z:\\opt\\xpexplorer\\explorer.exe >> C:\\xpexplorer.log 2>&1\"",
+        "cmdArgs": "/c \"echo HELLO > C:\\xpexplorer.log 2>&1 && set WINEDEBUG=+loaddll,+module,+seh && Z:\\opt\\xpexplorer\\explorer.exe >> C:\\xpexplorer.log 2>&1 && echo RAN_OK >> C:\\xpexplorer.log || echo RAN_FAIL_EXITCODE_%ERRORLEVEL% >> C:\\xpexplorer.log\"",
         "iconLocation": "Z:/opt/xpexplorer/explorer.exe"
       },
       {
