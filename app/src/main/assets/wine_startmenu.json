@@ -109,6 +109,10 @@
         "iconLocation": "Z:/opt/xpicons/mycomputer.ico"
       },
       {
+        "name": "Wine Explorer (fallback)",
+        "path": "C:/windows/explorer.exe"
+      },
+      {
         "name": "Task Manager",
         "path": "C:/windows/system32/taskmgr.exe",
         "iconLocation": "Z:/opt/xpicons/taskmgr.ico"
