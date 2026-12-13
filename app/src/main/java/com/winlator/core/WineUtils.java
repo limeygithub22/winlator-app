@@ -97,9 +97,6 @@ public abstract class WineUtils {
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
             for (String name : direct3dLibs) registryEditor.setStringValue(dllOverridesKey, name, "native,builtin");
 
-            // XP explorer runs from /opt/xpexplorer using its own native DLLs.
-            for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(dllOverridesKey, name, "native,builtin");
-
             // Scope the native override to the XP explorer process only (avoid Wine shell).
             final String xpAppOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
             for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(xpAppOverridesKey, name, "native,builtin");
