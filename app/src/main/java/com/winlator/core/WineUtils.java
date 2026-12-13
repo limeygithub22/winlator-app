@@ -102,7 +102,7 @@ public abstract class WineUtils {
 
             // Scope the native override to the XP explorer process only (avoid Wine shell).
             final String xpAppOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
-            for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(xpAppOverridesKey, name, "native");
+            for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(xpAppOverridesKey, name, "native,builtin");
 
             registryEditor.removeKey("Software\\Winlator\\WFM\\ContextMenu\\7-Zip");
             registryEditor.setStringValue("Software\\Winlator\\WFM\\ContextMenu\\7-Zip", "Open Archive", "Z:\\opt\\apps\\7-Zip\\7zFM.exe \"%FILE%\"");
@@ -117,7 +117,7 @@ public abstract class WineUtils {
         File userRegFile = new File(container.getRootDir(), ".wine/user.reg");
         final String dllOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
-            for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(dllOverridesKey, name, "native");
+            for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(dllOverridesKey, name, "native,builtin");
         }
     }
 
