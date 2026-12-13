@@ -562,10 +562,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             if (container.getHUDMode() == FrameRating.Mode.FULL.ordinal()) envVars.put("X11_WND_GPU_INFO", "1");
 
             String desktopName = shortcut != null || getIntent().hasExtra("exec_path") ? "nogui" : "shell";
-            boolean useXpExplorerShell = "shell".equals(desktopName) && new File(rootPath+"/opt/xpexplorer/explorer.exe").isFile();
-            String shellExecutable = useXpExplorerShell ? "Z:/opt/xpexplorer/explorer.exe" : "wine explorer";
-            String desktopArg = useXpExplorerShell ? "" : " /desktop="+desktopName+","+xServer.screenInfo;
-            String guestExecutable = shellExecutable+desktopArg+" "+getWineStartCommand();
+            String guestExecutable = "wine explorer /desktop="+desktopName+","+xServer.screenInfo+" "+getWineStartCommand();
             guestProgramLauncherComponent.setGuestExecutable(guestExecutable);
 
             envVars.putAll(container.getEnvVars());
