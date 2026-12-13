@@ -110,8 +110,7 @@
       },
       {
         "name": "Windows Explorer",
-        "path": "C:/windows/system32/cmd.exe",
-        "cmdArgs": "/v:on /c \"echo HELLO > C:\\xpexplorer.log 2>&1 & echo LAUNCHING >> C:\\xpexplorer.log & set WINEDEBUG=+loaddll,+module,+seh & Z:\\opt\\xpexplorer\\explorer.exe >> C:\\xpexplorer.log 2>&1 & echo EXITCODE=!ERRORLEVEL! >> C:\\xpexplorer.log & echo DONE >> C:\\xpexplorer.log\"",
+        "path": "Z:/opt/xpexplorer/explorer.exe",
         "iconLocation": "Z:/opt/xpexplorer/explorer.exe"
       },
       {
