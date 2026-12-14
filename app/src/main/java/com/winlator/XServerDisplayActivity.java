@@ -567,7 +567,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             String desktopName = shortcut != null || getIntent().hasExtra("exec_path") ? "nogui" : "shell";
             String guestExecutable;
             if (desktopName.equals("shell")) {
-                guestExecutable = "wine explorer /desktop=shell,"+xServer.screenInfo+" "+getWineStartCommand();
+                guestExecutable = "wine Z:/opt/xpexplorer/xpexplorer.exe";
             }
             else {
                 guestExecutable = "wine explorer /desktop="+desktopName+","+xServer.screenInfo+" "+getWineStartCommand();
