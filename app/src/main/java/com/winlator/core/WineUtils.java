@@ -112,17 +112,29 @@ public abstract class WineUtils {
 
     public static void applyXPExplorerOverrides(Container container) {
         File userRegFile = new File(container.getRootDir(), ".wine/user.reg");
+        File systemRegFile = new File(container.getRootDir(), ".wine/system.reg");
         final String dllOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
+        final String clsidKey = "Software\\Classes\\CLSID\\{ECD4FC4D-521C-11D0-B792-00A0C90312E1}";
+
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
             for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(dllOverridesKey, name, "native,builtin");
 
             // The XP explorer asks COM for the rebar band site class. XP implements
             // it in browseui.dll; Wine does not register it at all.
-            final String clsidKey = "Software\\Classes\\CLSID\\{ECD4FC4D-521C-11D0-B792-00A0C90312E1}";
-            registryEditor.setStringValue(clsidKey, null, "Shell Rebar Band Site");
-            registryEditor.setStringValue(clsidKey + "\\InprocServer32", null, "Z:\\opt\\xpexplorer\\browseui.dll");
-            registryEditor.setStringValue(clsidKey + "\\InprocServer32", "ThreadingModel", "Apartment");
+            writeRebarBandSiteClass(registryEditor, clsidKey);
         }
+
+        // 64-bit shells read the machine hive, so register the class there too.
+        try (WineRegistryEditor registryEditor = new WineRegistryEditor(systemRegFile)) {
+            writeRebarBandSiteClass(registryEditor, clsidKey);
+            writeRebarBandSiteClass(registryEditor, "Software\\Classes\\Wow6432Node\\CLSID\\{ECD4FC4D-521C-11D0-B792-00A0C90312E1}");
+        }
+    }
+
+    private static void writeRebarBandSiteClass(WineRegistryEditor registryEditor, String clsidKey) {
+        registryEditor.setStringValue(clsidKey, null, "Shell Rebar Band Site");
+        registryEditor.setStringValue(clsidKey + "\\InprocServer32", null, "Z:\\opt\\xpexplorer\\browseui.dll");
+        registryEditor.setStringValue(clsidKey + "\\InprocServer32", "ThreadingModel", "Apartment");
     }
 
     public static void changeBrowsersRegistryKey(Container container, boolean useAndroidBrowser) {
