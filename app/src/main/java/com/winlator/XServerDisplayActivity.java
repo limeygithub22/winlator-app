@@ -270,12 +270,26 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         setupUI();
 
         Executors.newSingleThreadExecutor().execute(() -> {
-            if (!isGenerateWineprefix()) {
-                setupWineSystemFiles();
-                extractGraphicsDriverFiles();
-                changeWineAudioDriver();
+            try {
+                if (!isGenerateWineprefix()) {
+                    setupWineSystemFiles();
+                    extractGraphicsDriverFiles();
+                    changeWineAudioDriver();
+                }
+                setupXEnvironment();
             }
-            setupXEnvironment();
+            catch (Throwable t) {
+                try {
+                    java.io.File f = new java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS), "Winlator/crash.txt");
+                    f.getParentFile().mkdirs();
+                    java.io.FileWriter w = new java.io.FileWriter(f, true);
+                    w.write(t.toString() + "\n");
+                    for (StackTraceElement e : t.getStackTrace()) w.write("\tat " + e + "\n");
+                    w.close();
+                }
+                catch (Exception ignored) {}
+                android.util.Log.e("Winlator", "setup failed", t);
+            }
         });
     }
 
@@ -616,7 +630,16 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         }
 
         guestProgramLauncherComponent.setEnvVars(envVars);
-        guestProgramLauncherComponent.setTerminationCallback((status) -> exit());
+        guestProgramLauncherComponent.setTerminationCallback((status) -> {
+            try {
+                java.io.File f = com.winlator.widget.LogView.getLogFile();
+                java.io.FileWriter w = new java.io.FileWriter(f, true);
+                w.write("GUEST TERMINATED WITH STATUS " + status + "\n");
+                w.close();
+            }
+            catch (Exception ignored) {}
+            exit();
+        });
         environment.addComponent(guestProgramLauncherComponent);
 
         if (isGenerateWineprefix()) {

@@ -71,10 +71,17 @@ public abstract class ProcessHelper {
         int pid = -1;
         try {
             ProcessBuilder processBuilder = (new ProcessBuilder(splitCommand(command))).directory(workingDir);
-            if (debugCallbacks.isEmpty()) processBuilder.redirectOutput(new File("/dev/null")).redirectErrorStream(true);
+            // Always capture output so the wine log is written even if the debug dialog is not registered.
+            processBuilder.redirectErrorStream(true);
 
             Map<String, String> environment = processBuilder.environment();
             for (String name : envVars) environment.put(name, envVars.get(name));
+
+            // Reset the log file so a stale log from a previous run does not mislead.
+            try {
+                java.io.File lf = com.winlator.widget.LogView.getLogFile();
+                if (lf.isFile()) lf.delete();
+            } catch (Exception ignored) {}
 
             java.lang.Process process = processBuilder.start();
             Field pidField = process.getClass().getDeclaredField("pid");
@@ -82,10 +89,7 @@ public abstract class ProcessHelper {
             pid = pidField.getInt(process);
             pidField.setAccessible(false);
 
-            if (!debugCallbacks.isEmpty()) {
-                createDebugThread(process.getInputStream());
-                createDebugThread(process.getErrorStream());
-            }
+            createDebugThread(process.getInputStream());
 
             if (terminationCallback != null) createWaitForThread(process, terminationCallback);
         }
@@ -95,6 +99,10 @@ public abstract class ProcessHelper {
 
     private static void createDebugThread(final InputStream inputStream) {
         Executors.newSingleThreadExecutor().execute(() -> {
+            java.io.PrintStream fileStream = null;
+            try {
+                fileStream = new java.io.PrintStream(new java.io.BufferedOutputStream(new java.io.FileOutputStream(com.winlator.widget.LogView.getLogFile(), true), 8192));
+            } catch (Exception ignored) {}
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
@@ -104,9 +112,16 @@ public abstract class ProcessHelper {
                         }
                         else if (MainActivity.DEBUG_MODE) System.out.println(line);
                     }
+                    if (fileStream != null) {
+                        fileStream.println(line);
+                        fileStream.flush();
+                    }
                 }
             }
             catch (IOException e) {}
+            finally {
+                if (fileStream != null) fileStream.close();
+            }
         });
     }
 
