@@ -115,6 +115,13 @@ public abstract class WineUtils {
         final String dllOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
             for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(dllOverridesKey, name, "native,builtin");
+
+            // The XP explorer asks COM for the rebar band site class. XP implements
+            // it in browseui.dll; Wine does not register it at all.
+            final String clsidKey = "Software\\Classes\\CLSID\\{ECD4FC4D-521C-11D0-B792-00A0C90312E1}";
+            registryEditor.setStringValue(clsidKey, null, "Shell Rebar Band Site");
+            registryEditor.setStringValue(clsidKey + "\\InprocServer32", null, "Z:\\opt\\xpexplorer\\browseui.dll");
+            registryEditor.setStringValue(clsidKey + "\\InprocServer32", "ThreadingModel", "Apartment");
         }
     }
 
