@@ -99,7 +99,7 @@ public abstract class WineUtils {
 
             // Scope the native override to the XP explorer process only (avoid Wine shell).
             final String xpAppOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
-            for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(xpAppOverridesKey, name, "native,builtin");
+            for (String name : XP_EXPLORER_DLLS) registryEditor.setStringValue(xpAppOverridesKey, name, "native,builtin");
 
             registryEditor.removeKey("Software\\Winlator\\WFM\\ContextMenu\\7-Zip");
             registryEditor.setStringValue("Software\\Winlator\\WFM\\ContextMenu\\7-Zip", "Open Archive", "Z:\\opt\\apps\\7-Zip\\7zFM.exe \"%FILE%\"");
@@ -151,6 +151,34 @@ public abstract class WineUtils {
         {"{D82BE2B0-5764-11D0-A96E-00C04FD705A2}", "shell32.dll"},
         {"{0E5CBF21-D15F-11D0-8301-00AA005B4383}", "shell32.dll"},
         {"{57651662-CE3E-11D0-8D77-00C04FC99D61}", "shell32.dll"},
+        {"{4657278A-411B-11D2-839A-00C04FD918D0}", "shell32.dll"},
+        // Start menu items (Internet, E-mail, Search, Help, Run), ShellTreeWalker
+        // and the folder view history.
+        {"{2559a1f4-21d7-11d4-bdaf-00c04f60b9f0}", "shell32.dll"},
+        {"{2559a1f5-21d7-11d4-bdaf-00c04f60b9f0}", "shell32.dll"},
+        {"{2559a1f0-21d7-11d4-bdaf-00c04f60b9f0}", "shell32.dll"},
+        {"{2559a1f1-21d7-11d4-bdaf-00c04f60b9f0}", "shell32.dll"},
+        {"{2559a1f3-21d7-11d4-bdaf-00c04f60b9f0}", "shell32.dll"},
+        {"{25585dc7-4da0-438d-ad04-e42c8d2d64b9}", "shell32.dll"},
+        {"{95ce8412-7027-11d1-b879-006008059382}", "shell32.dll"},
+        {"{7febaf7c-18cf-11d2-993f-00a0c91f3880}", "shell32.dll"},
+        // Desktop Internet icon and ShellWindows.
+        {"{871c5380-42a0-1069-a2ea-08002b30309d}", "shdocvw.dll"},
+        {"{9ba05972-f6a8-11cf-a442-00a0c90a8f39}", "shdocvw.dll"},
+        // Display Properties pages (themeui.dll).
+        {"{8B4A02DB-97BB-4C1B-BE75-8827A7358CD0}", "themeui.dll"},
+        {"{B12AE898-D056-4378-A844-6D393FE37956}", "themeui.dll"},
+        {"{DD522ACC-F821-461A-A407-50B198B896DC}", "themeui.dll"},
+        {"{4C892621-6757-4FE0-AD8C-A6301BE7FBA2}", "themeui.dll"},
+        {"{ADB9F5A4-E73E-49B8-99B6-2FA317EF9DBC}", "themeui.dll"},
+        {"{B7BBD408-F09C-4AA8-B65E-A00B8FE0F0B9}", "themeui.dll"},
+    };
+
+    // Native XP DLLs that xpexplorer.exe loads beside itself (its DirectUI,
+    // resource and shell support modules).
+    private static final String[] XP_EXPLORER_DLLS = {
+        "shell32", "shlwapi", "shdocvw", "browseui", "comctl32",
+        "duser", "browselc", "linkinfo", "msgina", "mydocs", "shdoclc", "shimgvw", "themeui"
     };
 
     public static void applyXPExplorerOverrides(Container container) {
@@ -159,7 +187,7 @@ public abstract class WineUtils {
         final String dllOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
 
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
-            for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(dllOverridesKey, name, "native,builtin");
+            for (String name : XP_EXPLORER_DLLS) registryEditor.setStringValue(dllOverridesKey, name, "native,builtin");
 
             for (String[] cls : XP_EXPLORER_CLASSES)
                 writeXPExplorerClass(registryEditor, "Software\\Classes\\CLSID\\" + cls[0], cls[1]);
