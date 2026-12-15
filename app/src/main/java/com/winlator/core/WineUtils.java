@@ -110,30 +110,72 @@ public abstract class WineUtils {
         }
     }
 
+    // COM servers XP Explorer needs that the prefix does not register (or that
+    // Wine points at its own DLLs). The providers are verified against the XP
+    // DLLs' DllGetClassObject, following win4wine's registry profile.
+    private static final String[][] XP_EXPLORER_CLASSES = {
+        {"{DD313E04-FEFF-11D1-8ECD-0000F87A470C}", "browseui.dll"},
+        {"{0BE35200-8F91-11CE-9DE3-00AA004BB851}", "browseui.dll"},
+        {"{00BB2765-6A77-11D0-A535-00C04FD7D062}", "browseui.dll"},
+        {"{01E04581-4EEE-11D0-BFE9-00AA005B4383}", "browseui.dll"},
+        {"{A08C11D2-A228-11D0-825B-00AA005B4383}", "browseui.dll"},
+        {"{F61FFEC1-754F-11D0-80CA-00AA005B4383}", "browseui.dll"},
+        {"{ECD4FC4D-521C-11D0-B792-00A0C90312E1}", "browseui.dll"},
+        {"{ECD4FC4E-521C-11D0-B792-00A0C90312E1}", "browseui.dll"},
+        {"{ECD4FC4F-521C-11D0-B792-00A0C90312E1}", "browseui.dll"},
+        {"{E13EF4E4-D2F2-11D0-9816-00C04FD91972}", "browseui.dll"},
+        {"{22BF0C20-6DA7-11D0-B373-00A0C9034938}", "browseui.dll"},
+        {"{AF604EFE-8897-11D1-B944-00A0C90312E1}", "browseui.dll"},
+        {"{EF8AD2D1-AE36-11D1-B2D2-006097DF8C11}", "browseui.dll"},
+        {"{5E6AB780-7743-11CF-A12B-00AA004AE837}", "browseui.dll"},
+        {"{AF4F6510-F982-11D0-8595-00AA004CD6D8}", "browseui.dll"},
+        {"{603D3800-BD81-11D0-A3A5-00C04FD706EC}", "browseui.dll"},
+        {"{603D3801-BD81-11D0-A3A5-00C04FD706EC}", "browseui.dll"},
+        {"{3F4EEF80-BFE8-11D0-A3A5-00C04FD706EC}", "browseui.dll"},
+        {"{A5E46E3A-8849-11D1-9D8C-00C04FC99D61}", "shdocvw.dll"},
+        {"{42AEDC87-2188-41FD-B9A3-0C966FEABEC1}", "shdocvw.dll"},
+        {"{EFA24E64-B078-11D0-89E4-00C04FC9E26E}", "shdocvw.dll"},
+        {"{53BD6B4E-3780-4693-AFC3-7161C2F3EE9C}", "shdocvw.dll"},
+        {"{26FDC864-BE88-46E7-9235-032D8EA5162E}", "shell32.dll"},
+        {"{7EB5FBE4-2100-49E6-8593-17E130122F91}", "shell32.dll"},
+        {"{5B4DAE26-B807-11D0-9815-00C04FD91972}", "shell32.dll"},
+        {"{4622AD11-FF23-11D0-8D34-00A0C90F2719}", "shell32.dll"},
+        {"{A2A9545D-A0C2-42B4-9708-A0B2BADD77C8}", "shell32.dll"},
+        {"{7849596A-48EA-486E-8937-A2A3009F31A9}", "shell32.dll"},
+        {"{D912F8CF-0396-4915-884E-FB425D32943B}", "shell32.dll"},
+        {"{3F6953F0-5359-47FC-BD99-9F2CB95A62FD}", "shell32.dll"},
+        {"{6D5313C0-8C62-11D1-B2CD-006097DF8C11}", "shell32.dll"},
+        {"{1EBDCF80-A200-11D0-A3A4-00C04FD706EC}", "shell32.dll"},
+        {"{3FC0B520-68A9-11D0-8D77-00C04FD70822}", "shell32.dll"},
+        {"{7487CD30-F71A-11D0-9EA7-00805F714772}", "shell32.dll"},
+        {"{D82BE2B0-5764-11D0-A96E-00C04FD705A2}", "shell32.dll"},
+        {"{0E5CBF21-D15F-11D0-8301-00AA005B4383}", "shell32.dll"},
+        {"{57651662-CE3E-11D0-8D77-00C04FC99D61}", "shell32.dll"},
+    };
+
     public static void applyXPExplorerOverrides(Container container) {
         File userRegFile = new File(container.getRootDir(), ".wine/user.reg");
         File systemRegFile = new File(container.getRootDir(), ".wine/system.reg");
         final String dllOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
-        final String clsidKey = "Software\\Classes\\CLSID\\{ECD4FC4D-521C-11D0-B792-00A0C90312E1}";
 
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
             for (String name : new String[]{"shell32", "shlwapi", "shdocvw", "browseui", "comctl32"}) registryEditor.setStringValue(dllOverridesKey, name, "native,builtin");
 
-            // The XP explorer asks COM for the rebar band site class. XP implements
-            // it in browseui.dll; Wine does not register it at all.
-            writeRebarBandSiteClass(registryEditor, clsidKey);
+            for (String[] cls : XP_EXPLORER_CLASSES)
+                writeXPExplorerClass(registryEditor, "Software\\Classes\\CLSID\\" + cls[0], cls[1]);
         }
 
-        // 64-bit shells read the machine hive, so register the class there too.
+        // 64-bit shells read the machine hive, so register the classes there too.
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(systemRegFile)) {
-            writeRebarBandSiteClass(registryEditor, clsidKey);
-            writeRebarBandSiteClass(registryEditor, "Software\\Classes\\Wow6432Node\\CLSID\\{ECD4FC4D-521C-11D0-B792-00A0C90312E1}");
+            for (String[] cls : XP_EXPLORER_CLASSES) {
+                writeXPExplorerClass(registryEditor, "Software\\Classes\\CLSID\\" + cls[0], cls[1]);
+                writeXPExplorerClass(registryEditor, "Software\\Classes\\Wow6432Node\\CLSID\\" + cls[0], cls[1]);
+            }
         }
     }
 
-    private static void writeRebarBandSiteClass(WineRegistryEditor registryEditor, String clsidKey) {
-        registryEditor.setStringValue(clsidKey, null, "Shell Rebar Band Site");
-        registryEditor.setStringValue(clsidKey + "\\InprocServer32", null, "Z:\\opt\\xpexplorer\\browseui.dll");
+    private static void writeXPExplorerClass(WineRegistryEditor registryEditor, String clsidKey, String dll) {
+        registryEditor.setStringValue(clsidKey + "\\InprocServer32", null, "Z:\\opt\\xpexplorer\\" + dll);
         registryEditor.setStringValue(clsidKey + "\\InprocServer32", "ThreadingModel", "Apartment");
     }
 
