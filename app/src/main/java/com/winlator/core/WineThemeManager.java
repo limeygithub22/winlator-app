@@ -72,11 +72,17 @@ public abstract class WineThemeManager {
                 registryEditor.setStringValue("Control Panel\\Desktop", "Wallpaper", "C:\\windows\\wallpaper.bmp");
                 registryEditor.setStringValue("Control Panel\\Desktop", "TileWallpaper", "0");
                 registryEditor.setStringValue("Control Panel\\Desktop", "WallpaperStyle", "2");
+                registryEditor.setStringValue("Software\\Microsoft\\Internet Explorer\\Desktop\\General", "Wallpaper", "C:\\windows\\wallpaper.bmp");
+                registryEditor.setStringValue("Software\\Microsoft\\Internet Explorer\\Desktop\\General", "TileWallpaper", "0");
+                registryEditor.setStringValue("Software\\Microsoft\\Internet Explorer\\Desktop\\General", "WallpaperStyle", "2");
             }
             else {
                 registryEditor.removeValue("Control Panel\\Desktop", "Wallpaper");
                 registryEditor.removeValue("Control Panel\\Desktop", "TileWallpaper");
                 registryEditor.removeValue("Control Panel\\Desktop", "WallpaperStyle");
+                registryEditor.removeValue("Software\\Microsoft\\Internet Explorer\\Desktop\\General", "Wallpaper");
+                registryEditor.removeValue("Software\\Microsoft\\Internet Explorer\\Desktop\\General", "TileWallpaper");
+                registryEditor.removeValue("Software\\Microsoft\\Internet Explorer\\Desktop\\General", "WallpaperStyle");
             }
 
             if (themeInfo.theme == Theme.LIGHT) {
