@@ -97,12 +97,16 @@ public abstract class ProcessHelper {
         return pid;
     }
 
+    private static final long MAX_LOG_BYTES = 900_000L;
+
     private static void createDebugThread(final InputStream inputStream) {
         Executors.newSingleThreadExecutor().execute(() -> {
+            final java.io.File logFile = com.winlator.widget.LogView.getLogFile();
             java.io.PrintStream fileStream = null;
             try {
-                fileStream = new java.io.PrintStream(new java.io.BufferedOutputStream(new java.io.FileOutputStream(com.winlator.widget.LogView.getLogFile(), true), 8192));
+                fileStream = new java.io.PrintStream(new java.io.BufferedOutputStream(new java.io.FileOutputStream(logFile, true), 8192));
             } catch (Exception ignored) {}
+            int linesSinceCheck = 0;
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
@@ -115,6 +119,16 @@ public abstract class ProcessHelper {
                     if (fileStream != null) {
                         fileStream.println(line);
                         fileStream.flush();
+                        if (++linesSinceCheck >= 200) {
+                            linesSinceCheck = 0;
+                            if (logFile.length() > MAX_LOG_BYTES) {
+                                fileStream.close();
+                                trimLogFile(logFile, MAX_LOG_BYTES / 2);
+                                try {
+                                    fileStream = new java.io.PrintStream(new java.io.BufferedOutputStream(new java.io.FileOutputStream(logFile, true), 8192));
+                                } catch (Exception ignored) { fileStream = null; }
+                            }
+                        }
                     }
                 }
             }
@@ -123,6 +137,24 @@ public abstract class ProcessHelper {
                 if (fileStream != null) fileStream.close();
             }
         });
+    }
+
+    private static void trimLogFile(java.io.File file, long keepBytes) {
+        try {
+            long length = file.length();
+            long start = Math.max(0, length - keepBytes);
+            byte[] tail = new byte[(int)(length - start)];
+            try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(file, "r")) {
+                raf.seek(start);
+                raf.readFully(tail);
+            }
+            int offset = 0;
+            while (offset < tail.length && tail[offset] != '\n') offset++;
+            if (offset < tail.length) offset++;
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(file, false)) {
+                out.write(tail, offset, tail.length - offset);
+            }
+        } catch (Exception ignored) {}
     }
 
     private static void createWaitForThread(java.lang.Process process, final Callback<Integer> terminationCallback) {
