@@ -57,11 +57,27 @@ public abstract class WineThemeManager {
 
         if (themeInfo.backgroundType == BackgroundType.IMAGE) createWallpaperBMPFile(context, themeInfo.wallpaperId, screenInfo);
 
+        // Also place the wallpaper at a normal Windows path, so the XP shell
+        // (xpexplorer.exe) can read it reliably.
+        if (themeInfo.backgroundType == BackgroundType.IMAGE) {
+            try {
+                File winWallpaper = new File(rootDir, RootFS.WINEPREFIX + "/drive_c/windows/wallpaper.bmp");
+                File cacheWallpaper = new File(rootDir, RootFS.USER_CACHE_PATH + "/wallpaper.bmp");
+                if (cacheWallpaper.isFile()) FileUtils.copy(cacheWallpaper, winWallpaper);
+            } catch (Exception ignored) {}
+        }
+
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
             if (themeInfo.backgroundType == BackgroundType.IMAGE) {
-                registryEditor.setStringValue("Control Panel\\Desktop", "Wallpaper", RootFS.getDosUserCachePath()+"\\wallpaper.bmp");
+                registryEditor.setStringValue("Control Panel\\Desktop", "Wallpaper", "C:\\windows\\wallpaper.bmp");
+                registryEditor.setStringValue("Control Panel\\Desktop", "TileWallpaper", "0");
+                registryEditor.setStringValue("Control Panel\\Desktop", "WallpaperStyle", "2");
             }
-            else registryEditor.removeValue("Control Panel\\Desktop", "Wallpaper");
+            else {
+                registryEditor.removeValue("Control Panel\\Desktop", "Wallpaper");
+                registryEditor.removeValue("Control Panel\\Desktop", "TileWallpaper");
+                registryEditor.removeValue("Control Panel\\Desktop", "WallpaperStyle");
+            }
 
             if (themeInfo.theme == Theme.LIGHT) {
                 registryEditor.setStringValue("Control Panel\\Colors", "ActiveBorder", "245 245 245");
