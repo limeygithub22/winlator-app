@@ -110,9 +110,9 @@
       },
       {
         "name": "Windows Explorer",
-        "path": "Z:/opt/xpexplorer/xpexplorer.exe",
+        "path": "Z:/opt/xpexplorer/xp-explorer.exe",
         "cmdArgs": "C:",
-        "iconLocation": "Z:/opt/xpexplorer/xpexplorer.exe"
+        "iconLocation": "Z:/opt/xpexplorer/xp-explorer.exe"
       },
       {
         "name": "Wine Explorer (fallback)",

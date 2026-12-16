@@ -98,7 +98,7 @@ public abstract class WineUtils {
             for (String name : direct3dLibs) registryEditor.setStringValue(dllOverridesKey, name, "native,builtin");
 
             // Scope the native override to the XP explorer process only (avoid Wine shell).
-            final String xpAppOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
+            final String xpAppOverridesKey = "Software\\Wine\\AppDefaults\\xp-explorer.exe\\DllOverrides";
             for (String name : XP_EXPLORER_DLLS) registryEditor.setStringValue(xpAppOverridesKey, name, "native,builtin");
 
             registryEditor.removeKey("Software\\Winlator\\WFM\\ContextMenu\\7-Zip");
@@ -184,13 +184,43 @@ public abstract class WineUtils {
     public static void applyXPExplorerOverrides(Container container) {
         File userRegFile = new File(container.getRootDir(), ".wine/user.reg");
         File systemRegFile = new File(container.getRootDir(), ".wine/system.reg");
-        final String dllOverridesKey = "Software\\Wine\\AppDefaults\\xpexplorer.exe\\DllOverrides";
+        final String dllOverridesKey = "Software\\Wine\\AppDefaults\\xp-explorer.exe\\DllOverrides";
 
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
             for (String name : XP_EXPLORER_DLLS) registryEditor.setStringValue(dllOverridesKey, name, "native,builtin");
 
             for (String[] cls : XP_EXPLORER_CLASSES)
                 writeXPExplorerClass(registryEditor, "Software\\Classes\\CLSID\\" + cls[0], cls[1]);
+
+            // Win4Wine's prefix defaults (prefix/create.py -> registry() in
+            // xpprefix): the XP shell DLLs stay Wine builtin for normal programs;
+            // only xp-explorer.exe loads the native files. The theme engine and the
+            // Win4Wine controls module stay builtin.
+            final String globalDllOverridesKey = "Software\\Wine\\DllOverrides";
+            for (String name : XP_EXPLORER_DLLS) registryEditor.setStringValue(globalDllOverridesKey, name, "builtin");
+            registryEditor.setStringValue(globalDllOverridesKey, "uxtheme", "builtin");
+            registryEditor.setStringValue(globalDllOverridesKey, "win4wine-controls", "builtin");
+            registryEditor.setStringValue(globalDllOverridesKey, "mscoree", "");
+            registryEditor.setStringValue(globalDllOverridesKey, "mshtml", "");
+            registryEditor.setStringValue("Software\\Wine", "Version", "winxp");
+
+            // XP Explorer's folder/window behaviour and Start menu defaults.
+            final String advanced = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced";
+            registryEditor.setDwordValue(advanced, "ListviewShadow", 1);
+            registryEditor.setDwordValue(advanced, "TaskbarSizeMove", 0);
+            registryEditor.setDwordValue(advanced, "WebView", 1);
+            registryEditor.setDwordValue(advanced, "Start_ShowRun", 1);
+            registryEditor.setDwordValue(advanced, "Start_ShowNetPlaces", 1);
+            registryEditor.setDwordValue(advanced, "Start_MinMFU", 0);
+            registryEditor.setDwordValue(advanced, "StartMenuInit", 2);
+            registryEditor.setDwordValue("Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "NoSimpleStartMenu", 0);
+
+            // Open/explore folder commands run the XP shell itself.
+            final String xpExplorerPath = "Z:\\opt\\xpexplorer\\xp-explorer.exe";
+            registryEditor.setStringValue("Software\\Classes\\Folder\\shell\\open\\command", null, xpExplorerPath+" /idlist,%I,%L");
+            registryEditor.setStringValue("Software\\Classes\\Folder\\shell\\explore\\command", null, xpExplorerPath+" /e,/idlist,%I,%L");
+            registryEditor.setStringValue("Software\\Classes\\CLSID\\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\\DefaultIcon", null, xpExplorerPath+",0");
+            registryEditor.setStringValue("Software\\Classes\\CLSID\\{450D8FBA-AD25-11D0-98A8-0800361B1103}\\DefaultIcon", null, "Z:\\opt\\xpexplorer\\mydocs.dll,0");
         }
 
         // 64-bit shells read the machine hive, so register the classes there too.
@@ -199,6 +229,8 @@ public abstract class WineUtils {
                 writeXPExplorerClass(registryEditor, "Software\\Classes\\CLSID\\" + cls[0], cls[1]);
                 writeXPExplorerClass(registryEditor, "Software\\Classes\\Wow6432Node\\CLSID\\" + cls[0], cls[1]);
             }
+            // XP .theme files name their visual style with %ResourceDir%.
+            registryEditor.setStringValue("System\\CurrentControlSet\\Control\\Session Manager\\Environment", "ResourceDir", "%SystemRoot%\\resources");
         }
     }
 

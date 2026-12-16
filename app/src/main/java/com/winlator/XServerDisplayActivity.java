@@ -81,6 +81,7 @@ import com.winlator.xconnector.UnixSocketConfig;
 import com.winlator.xenvironment.RootFS;
 import com.winlator.xenvironment.XEnvironment;
 import com.winlator.xenvironment.components.ALSAServerComponent;
+import com.winlator.xenvironment.components.BridgeWmComponent;
 import com.winlator.xenvironment.components.GuestProgramLauncherComponent;
 import com.winlator.xenvironment.components.NetworkInfoUpdateComponent;
 import com.winlator.xenvironment.components.PulseAudioComponent;
@@ -582,7 +583,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             String desktopName = shortcut != null || getIntent().hasExtra("exec_path") ? "nogui" : "shell";
             String guestExecutable;
             if (desktopName.equals("shell")) {
-                guestExecutable = "wine Z:/opt/xpexplorer/xpexplorer.exe";
+                guestExecutable = "wine Z:/opt/xpexplorer/xp-explorer.exe";
             }
             else {
                 guestExecutable = "wine explorer /desktop="+desktopName+","+xServer.screenInfo+" "+getWineStartCommand();
@@ -631,6 +632,15 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         }
 
         guestProgramLauncherComponent.setEnvVars(envVars);
+
+        // Win4Wine's X11 window manager: run for the XP shell by default so the
+        // shell's own windows, focus and taskbar work without Wine's explorer
+        // window management. Can be disabled in Settings.
+        boolean isXpShell = container != null && shortcut == null && !getIntent().hasExtra("exec_path");
+        if (isXpShell && preferences.getBoolean("enable_bridge_wm", true)) {
+            environment.addComponent(new BridgeWmComponent());
+        }
+
         guestProgramLauncherComponent.setTerminationCallback((status) -> {
             try {
                 java.io.File f = com.winlator.widget.LogView.getLogFile();
