@@ -2,9 +2,9 @@ name: Build
 
 on:
   push:
-    branches: [main, xp-theme]
+    branches: [main, xp-theme, startcover]
   pull_request:
-    branches: [main, xp-theme]
+    branches: [main, xp-theme, startcover]
 
 jobs:
   build:
