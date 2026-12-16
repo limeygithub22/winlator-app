@@ -322,6 +322,7 @@ public abstract class WineUtils {
 
         EnvVars envVars = new EnvVars();
         envVars.put("WINEPREFIX", rootDir+RootFS.WINEPREFIX);
+        envVars.put("WINEARCH", "win64");
         envVars.put("WINEDLLOVERRIDES", "mscoree,mshtml=d");
 
         XEnvironment environment = new XEnvironment(context, rootFS);
